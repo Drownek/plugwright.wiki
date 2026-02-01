@@ -82,6 +82,51 @@ Automatically accept Minecraft EULA, if you agree to the [Minecraft EULA](https:
 acceptEula.set(true)
 ```
 
+### `cleanExcludePatterns`
+
+**Type:** `Property<List<String>>`  
+**Required:** No  
+**Default:** `listOf("server.jar", "cache", "libraries")`
+
+Configures which files or folders in the `runDir` should **not** be deleted when the `cleanE2E` task runs. This is useful for preserving the server JAR, dependency caches, or other persistent data between test runs.
+
+By default, the cleanup preserves:
+- `server.jar` - The Paper server executable
+- `cache` - Minecraft/Paper cache folder
+- `libraries` - Server dependencies
+
+Everything else in the run directory will be deleted to ensure a clean test environment.
+
+```kotlin
+e2e {
+    // Use defaults (preserves server.jar, cache, libraries)
+    // No configuration needed
+}
+```
+
+```kotlin
+e2e {
+    // Custom exclusions - add additional files to preserve
+    cleanExcludePatterns.set(listOf(
+        "server.jar",
+        "cache",
+        "libraries",
+        "config.yml",     // Preserve a specific config file
+        "mydata",         // Preserve a custom data folder
+        "backups"         // Preserve backup directory
+    ))
+}
+```
+
+```kotlin
+e2e {
+    // Minimal exclusions - only preserve server.jar
+    cleanExcludePatterns.set(listOf(
+        "server.jar"
+    ))
+}
+```
+
 ## Complete Example
 
 ```kotlin
@@ -99,6 +144,13 @@ e2e {
     
     // Test configuration
     testsDir.set(file("src/test/e2e"))
+    
+    // Cleanup configuration
+    cleanExcludePatterns.set(listOf(
+        "server.jar",
+        "cache",
+        "libraries"
+    ))
 }
 ```
 
@@ -107,6 +159,7 @@ e2e {
 - Always set `acceptEula` to `true` in test environments
 - Use `autoDownloadServer` for CI/CD pipelines
 - Keep `runDir` in `.gitignore`
+- Customize `cleanExcludePatterns` to preserve any persistent data your tests need between runs
 
 ## Next Steps
 

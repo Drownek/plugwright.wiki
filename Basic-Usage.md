@@ -95,10 +95,11 @@ The framework will:
 1. Install npm dependencies (if needed)
 2. Download Paper server JAR (if `autoDownloadServer` is true)
 3. Build your plugin
-4. Start the server with your plugin
-5. Run all test files (`*.spec.js`)
-6. Generate a test report
-7. Clean up
+4. **Clean the run directory** - Delete everything except files in `cleanExcludePatterns` (default: `server.jar`, `cache`, `libraries`)
+5. Start the server with your plugin
+6. Run all test files (`*.spec.js`)
+7. Generate a test report
+8. Shut down the server
 
 ## What Happens During Test Execution
 
@@ -113,6 +114,11 @@ The bot lifecycle:
 3. Test function executes
 4. Bot disconnects
 5. Next test begins
+
+**Cleanup behavior:**
+- The `cleanE2E` task runs before tests, deleting everything in the `run/` folder except for the files and folders specified in `cleanExcludePatterns`
+- The console will log exactly which files are being deleted and which are being preserved based on your configuration
+- This ensures each test run starts with a fresh environment while preserving server binaries and caches
 
 ## Project Structure
 
@@ -134,10 +140,13 @@ your-plugin/
 ├── build.gradle.kts
 ├── settings.gradle.kts
 └── run/                      # Created automatically
-    ├── paper.jar
-    ├── plugins/
+    ├── server.jar            # Preserved by cleanE2E
+    ├── cache/                # Preserved by cleanE2E
+    ├── libraries/            # Preserved by cleanE2E
+    ├── plugins/              # Cleaned before each run
     │   └── your-plugin.jar
-    └── server.properties
+    ├── world/                # Cleaned before each run
+    └── server.properties     # Cleaned before each run
 ```
 
 ## Verifying Setup
@@ -166,3 +175,4 @@ If this passes, you're ready to write real tests!
 - [TypeScript Support](TypeScript-Support) - Set up TypeScript for type safety
 - [Writing Tests](Writing-Tests) - Learn testing patterns and best practices
 - [GUI Testing](GUI-Testing) - Test inventory menus and GUIs
+- [Configuration](Configuration) - Customize cleanup behavior and other settings

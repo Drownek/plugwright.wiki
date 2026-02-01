@@ -104,6 +104,28 @@ test('message test', async ({ player }) => {
 });
 ```
 
+### "Custom configuration files are missing after a test run"
+
+**Cause:** The `cleanE2E` task deletes the contents of the `run/` folder by default to ensure a fresh environment.
+
+**Solution:**
+Add your specific files or folders to the `cleanExcludePatterns` in your `build.gradle.kts`:
+
+```kotlin
+e2e {
+    cleanExcludePatterns.set(listOf(
+        "server.jar",
+        "cache",
+        "libraries",
+        "config.yml",     // Your custom config file
+        "database",       // Your database folder
+        "persistent-data" // Any other data to preserve
+    ))
+}
+```
+
+The console will show which files are being deleted and preserved during the cleanup phase.
+
 ## TypeScript Issues
 
 ### "TypeScript compilation failed"
