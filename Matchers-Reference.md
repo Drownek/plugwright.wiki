@@ -70,7 +70,7 @@ Strict equality check using `Object.is()`. Use for primitives.
 expect(42).toBe(42);
 expect('hello').toBe('hello');
 expect(true).toBe(true);
-expect(player.bot.username).toBe('Bot_123');
+expect(player.bot.username).toBe('Test_123');
 ```
 
 ### `toEqual(value)`
@@ -154,7 +154,7 @@ expect(Math.PI).toBeCloseTo(3.14, 2);
 ```javascript
 expect('Hello World').toMatch(/World/);
 expect('Hello World').toMatch('World');
-expect(player.bot.username).toMatch(/Bot_\d+/);
+expect(player.bot.username).toMatch(/Test_\d+/);
 ```
 
 ### `toContain(substring)`

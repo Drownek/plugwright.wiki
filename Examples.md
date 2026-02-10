@@ -43,7 +43,7 @@ test('player starts with default balance', async ({ player }) => {
 
 test('player can send money', async ({ player, server }) => {
   await server.execute(`eco give ${player.username} 500`);
-  await player.chat('/pay Bot_xx 100');
+  await player.chat('/pay Test_xx 100');
   await expect(player).toHaveReceivedMessage('Sent $100');
   
   await player.chat('/balance');
@@ -51,7 +51,7 @@ test('player can send money', async ({ player, server }) => {
 });
 
 test('cannot send more money than balance', async ({ player }) => {
-  await player.chat('/pay Bot_xx 999999');
+  await player.chat('/pay Test_xx 999999');
   await expect(player).toHaveReceivedMessage('insufficient');
 });
 ```

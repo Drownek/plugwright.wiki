@@ -95,7 +95,7 @@ Each test gets:
 - Access to the `server` object for console commands
 
 The bot lifecycle per test:
-1. Bot connects with username `Bot_<random>`
+1. Bot connects with username `Test_<random>`
 2. Waits for spawn event
 3. Test function executes
 4. Bot disconnects
@@ -132,7 +132,7 @@ Run this simple test to verify everything works:
 import { test, expect } from '@drownek/paper-e2e-runner';
 
 test('framework is working', async ({ player, server }) => {
-  expect(player.bot.username).toContain('Bot_');
+  expect(player.bot.username).toContain('Test_');
   await server.execute('version');
   await player.chat('Test message');
 });
