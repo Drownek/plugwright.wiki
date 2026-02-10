@@ -97,7 +97,7 @@ The framework will:
 3. Build your plugin
 4. **Clean the run directory** - Delete everything except files in `cleanExcludePatterns` (default: `server.jar`, `cache`, `libraries`)
 5. Start the server with your plugin
-6. Run all test files (`*.spec.js`)
+6. Run all test files (`*.spec.js`, `*.spec.ts`)
 7. Generate a test report
 8. Shut down the server
 

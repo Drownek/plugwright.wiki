@@ -131,7 +131,7 @@ e2e {
 
 ```kotlin
 plugins {
-    id("me.drownek.paper-e2e") version "1.0.2"
+    id("io.github.drownek.paper-e2e") version "1.1.0"
     id("com.github.johnrengelman.shadow") version "8.1.1"
 }
 
@@ -164,4 +164,3 @@ e2e {
 ## Next Steps
 
 - [Getting Started](Getting-Started) - Initial setup
-- [Troubleshooting](Troubleshooting) - Fix common issues

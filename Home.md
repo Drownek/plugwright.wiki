@@ -16,7 +16,6 @@ Welcome to the Paper E2E Test Framework documentation!
 ## Advanced
 
 - [TypeScript Support](TypeScript-Support) - Using TypeScript for tests
-- [Troubleshooting](Troubleshooting) - Common issues and solutions
 - [Examples](Examples) - Real-world test examples
 
 ## Quick Links
