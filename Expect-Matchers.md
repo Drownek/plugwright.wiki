@@ -48,7 +48,7 @@ Strict equality using `Object.is()`. Use for primitives.
 expect(42).toBe(42);
 expect('hello').toBe('hello');
 expect(true).toBe(true);
-expect(player.username).toBe('TestBot_123');
+expect(player.username).toBe('Bot_123');
 ```
 
 ### toEqual(value)
@@ -136,7 +136,7 @@ expect(Math.PI).toBeCloseTo(3.14, 2);
 ```javascript
 expect('Hello World').toMatch(/World/);
 expect('Hello World').toMatch('World');
-expect(player.username).toMatch(/TestBot_\d+/);
+expect(player.username).toMatch(/Bot_\d+/);
 
 // Negation
 expect('Hello').not.toMatch(/goodbye/);
@@ -282,77 +282,6 @@ expect(() => 'success').not.toThrow();
 // Async matchers
 await expect(player).not.toHaveReceivedMessage('Error');
 await expect(player).not.toContainItem('bedrock');
-```
-
-## Real-World Examples
-
-### Complete Test Using Multiple Matchers
-
-```javascript
-import { test, expect } from '@drownek/paper-e2e-runner';
-
-test('player stats command displays correctly', async ({ player, server }) => {
-  // Give player some items first
-  await server.execute(`give ${player.username} diamond 10`);
-  await server.execute(`give ${player.username} gold_ingot 5`);
-  
-  // Execute stats command
-  await player.chat('/stats');
-  
-  // Check response messages
-  await expect(player).toHaveReceivedMessage('Player Statistics');
-  await expect(player).toHaveReceivedMessage('Diamonds');
-  
-  // Verify inventory state
-  await expect(player).toContainItem('diamond');
-  await expect(player).toContainItem('gold_ingot');
-  
-  // Check item counts
-  const items = player.inventory.items();
-  expect(items.length).toBeGreaterThan(0);
-  
-  const diamond = items.find(i => i.name === 'diamond');
-  expect(diamond).toBeTruthy();
-  expect(diamond).toHaveProperty('count', 10);
-  expect(diamond.count).toBe(10);
-  expect(diamond.count).toBeGreaterThanOrEqual(5);
-  
-  // Verify username format
-  expect(player.username).toMatch(/TestBot_\d+/);
-  
-  // Check we didn't get error messages
-  await expect(player).not.toHaveReceivedMessage('Error');
-  await expect(player).not.toHaveReceivedMessage('Permission denied');
-});
-```
-
-### GUI Testing with Matchers
-
-```javascript
-test('shop GUI inventory check', async ({ player, server }) => {
-  await player.chat('/shop');
-  const gui = await player.waitForGui('Shop');
-  
-  // GUI properties
-  expect(gui).toBeTruthy();
-  expect(gui.getTitle()).toContain('Shop');
-  expect(gui.getTitle()).toMatch(/Shop/);
-  
-  // Find items
-  const items = gui.findAllItems(item => item.name === 'diamond');
-  expect(items).toBeTruthy();
-  expect(items.length).toBeGreaterThan(0);
-  
-  // Check specific item
-  const diamondItem = items[0];
-  expect(diamondItem).toHaveProperty('name', 'diamond');
-  expect(diamondItem).toMatchObject({ name: 'diamond' });
-  
-  // Click and verify purchase
-  await gui.clickItem('diamond');
-  await expect(player).toHaveReceivedMessage('Purchased');
-  await expect(player).toContainItem('diamond');
-});
 ```
 
 ## Assertion Tips

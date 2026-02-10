@@ -28,7 +28,7 @@ e2e {
 }
 ```
 
-### 3. Setup Test Directory
+### 2. Setup Test Directory
 
 Create `src/test/e2e/package.json`:
 

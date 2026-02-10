@@ -63,7 +63,7 @@ TypeScript provides full autocomplete for the test API:
 test('example', async ({ player }) => {
   // TypeScript knows all available methods
   await player.chat('/help');
-  await player.waitForGui('Shop');
+  await player.gui({ title: 'Shop' });
   
   // Autocomplete for matchers
   await expect(player).toHaveReceivedMessage('text');
@@ -138,7 +138,7 @@ test('plugin loads and handles commands', async ({ player }) => {
 });
 
 test('op player can reload plugin config', async ({ player, server }) => {
-    await server.execute(`op ${player.username}`);
+    await player.makeOp();
     await new Promise(r => setTimeout(r, 500));
 
     await player.chat('/staffactivity reload');

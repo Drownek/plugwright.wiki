@@ -6,7 +6,7 @@ This guide walks you through setting up the Paper E2E Test Framework for your Mi
 
 - Java 17 or higher
 - Gradle (Kotlin DSL)
-- Node.js 18 or higher
+- Node.js 16 or higher
 - A Paper/Spigot plugin project
 
 ## Step 1: Add Gradle Plugin
@@ -109,7 +109,7 @@ Each test gets:
 - Access to the `server` object for console commands
 
 The bot lifecycle:
-1. Bot connects with username `TestPlayer_<random>`
+1. Bot connects with username `Bot_<random>`
 2. Waits for spawn event
 3. Test function executes
 4. Bot disconnects
@@ -158,7 +158,7 @@ import { test, expect } from '@drownek/paper-e2e-runner';
 
 test('framework is working', async ({ player, server }) => {
   // Bot connected
-  expect(player.bot.username).toContain('TestBot_');
+  expect(player.bot.username).toContain('Bot_');
   
   // Server is running
   await server.execute('version');

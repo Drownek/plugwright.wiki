@@ -71,7 +71,7 @@ test('player inventory has starter items', async ({ player }) => {
 
 ```javascript
 test('server executes commands', async ({ player, server }) => {
-  await server.execute(`op ${player.username}`);
+  await player.makeOp();
   await server.execute(`give ${player.username} diamond 64`);
   await expect(player).toContainItem('diamond');
 });
@@ -84,14 +84,14 @@ test('server executes commands', async ({ player, server }) => {
 Each test receives a context object with:
 
 - `player` - The Mineflayer bot instance
-- `server` - Server control interface (future feature)
+- `server` - Server control interface
 
 ### Player Actions
 
 ```javascript
 await player.chat('/command')        // Send chat/command
 await player.chat('Hello!')          // Send chat message
-await player.waitForGui('Title')     // Wait for GUI window
+await player.gui({ title: 'Title' })     // Wait for GUI window
 player.inventory                     // Access inventory
 player.bot                           // Underlying Mineflayer bot
 ```
