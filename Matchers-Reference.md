@@ -36,6 +36,26 @@ await expect(player).toContainItem('diamond');
 
 **Timeout:** 5 seconds
 
+### `toHaveLore(text, options?)`
+
+Asserts that a GUI item locator contains specific lore text, with automatic retry.
+
+```javascript
+const gui = await player.gui({ title: /Activity/ });
+const item = gui.locator(i => i.name === 'clock');
+
+await expect(item).toHaveLore('Session');
+await expect(item).toHaveLore('messages', { timeout: 10000 });
+await expect(item).not.toHaveLore('error');
+```
+
+**Parameters:**
+- `text` (string) - Text that should appear in lore
+- `options.timeout` (number) - Max wait time in ms (default: 5000)
+- `options.pollingRate` (number) - Check interval in ms (default: 100)
+
+**Timeout:** 5 seconds (configurable)
+
 ## Basic Equality
 
 ### `toBe(value)`

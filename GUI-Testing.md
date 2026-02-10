@@ -1,215 +1,331 @@
 # GUI Testing
 
-Testing Minecraft inventory GUIs is a core feature of the framework.
+Testing Minecraft inventory GUIs is a core feature of the framework. The v1.1.0 API uses live handles and locators, inspired by Playwright, for reactive and reliable GUI interactions.
 
-## Basic GUI Testing
-
-### Opening and Waiting for GUIs
+## Quick Start
 
 ```javascript
-test('shop GUI opens', async ({ player }) => {
+test('interact with shop GUI', async ({ player }) => {
   await player.chat('/shop');
-  const gui = await player.waitForGui('Shop');
   
-  expect(gui.getTitle()).toContain('Shop');
-});
-```
-
-### Clicking Items
-
-```javascript
-test('clicking shop item', async ({ player }) => {
-  await player.chat('/shop');
-  const gui = await player.waitForGui('Shop');
+  // Get a live handle to the GUI
+  const gui = await player.gui({ title: /Shop/ });
   
-  await gui.clickItem('diamond');
+  // Create a locator for an item
+  const diamondItem = gui.locator(item => item.name.includes('diamond'));
+  
+  // Click the item (with automatic retry)
+  await diamondItem.click();
   
   await expect(player).toHaveReceivedMessage('Purchased');
 });
 ```
 
-## GUI API Reference
+## Core Concepts
 
-### `player.waitForGui(title, timeout?)`
+### Live Handles vs Snapshots
 
-Waits for a GUI window to open with the specified title.
+**Live Handle** (`LiveGuiHandle`) - Always reflects the player's current GUI state:
+- Returned by `player.gui({ title })`
+- Automatically updates when GUI changes
+- Use for dynamic, reactive testing
 
-**Parameters:**
-- `title` (string) - GUI window title (partial match)
-- `timeout` (number) - Timeout in ms (default: 5000)
+**Snapshot** (`GuiWrapper`) - Captures GUI state at a specific moment:
+- Legacy API, now deprecated
+- Use live handles for new code
 
-**Returns:** GUI object
+### Locators
 
-**Example:**
+Locators are queries that re-evaluate each time they're used:
 ```javascript
-const gui = await player.waitForGui('Shop', 10000);
+const item = gui.locator(i => i.name === 'diamond');
+// Locator doesn't fetch immediately - it's a query definition
 ```
 
-### `gui.getTitle()`
+## Modern API (v1.1.0+)
 
-Returns the GUI window title.
+### `player.gui({ title, timeout? })`
 
-```javascript
-const title = gui.getTitle();
-expect(title).toBe('Shop Menu');
-```
-
-### `gui.clickItem(itemName)`
-
-Clicks an item in the GUI by name.
+Gets a live handle to a GUI matching the title pattern.
 
 **Parameters:**
-- `itemName` (string) - Minecraft item name
+- `title` (string | RegExp) - Pattern to match GUI title
+- `timeout` (number, optional) - Max wait time in ms (default: 5000)
 
-**Example:**
+**Returns:** `LiveGuiHandle`
+
+**Examples:**
 ```javascript
-await gui.clickItem('diamond');
-await gui.clickItem('compass');
+// String match
+const gui = await player.gui({ title: 'Shop' });
+
+// RegEx match
+const gui = await player.gui({ title: /Staff Activity/i });
+
+// Custom timeout
+const gui = await player.gui({ title: 'Admin', timeout: 10000 });
 ```
 
-### `gui.findItem(predicate)`
+### `gui.locator(predicate)`
 
-Finds a single item matching the predicate function.
+Creates a locator for items matching the predicate.
 
 **Parameters:**
-- `predicate` (function) - Function that returns true for matching items
+- `predicate` (function) - `(item: ItemWrapper) => boolean`
 
-**Returns:** Item object or null
+**Returns:** `GuiItemLocator`
 
-**Example:**
+**Examples:**
 ```javascript
-const sessionEntry = gui.findItem(item => 
-  item.getDisplayName().includes('Session')
+// By item name
+const compass = gui.locator(i => i.name === 'compass');
+
+// By display name
+const item = gui.locator(i => i.getDisplayName().includes('Session'));
+
+// By lore
+const item = gui.locator(i => i.hasLore('Click to view'));
+
+// Multiple conditions
+const item = gui.locator(i => 
+  i.name === 'paper' && i.count > 1
 );
-
-if (sessionEntry) {
-  console.log(sessionEntry.getDisplayName());
-}
 ```
 
-### `gui.findAllItems(predicate)`
+### `locator.click(options?)`
 
-Finds all items matching the predicate function.
+Clicks the located item with automatic retry.
 
 **Parameters:**
-- `predicate` (function) - Function that returns true for matching items
+- `options.timeout` (number, optional) - Max wait time (default: 5000ms)
 
-**Returns:** Array of item objects
-
-**Example:**
+**Examples:**
 ```javascript
-const logs = gui.findAllItems(item => item.name === 'paper');
-expect(logs.length).toBeGreaterThan(0);
+const item = gui.locator(i => i.name === 'diamond');
+await item.click();
+
+// Custom timeout
+await item.click({ timeout: 10000 });
 ```
 
-## Item Object
+### `locator.displayName()`
 
-Items returned by `findItem` and `findAllItems` have these properties:
-
-- `name` - Minecraft item name (e.g., 'diamond', 'paper')
-- `count` - Stack count
-- `getDisplayName()` - Custom display name
-- `hasLore(text)` - Check if lore contains text
-
-## Complete Example
+Gets the display name of the located item (re-queries each call).
 
 ```javascript
-test('Activity Report GUI displays correctly', async ({ player, server }) => {
-  // Open stats GUI
-  await player.chat('/stats');
-  const gui = await player.waitForGui('Activity Report');
-  
-  // Verify title
-  expect(gui.getTitle()).toContain('Activity Report');
-  
-  // Find specific entry
-  const sessionEntry = gui.findItem(item => 
-    item.getDisplayName().includes('Session')
-  );
-  
-  expect(sessionEntry).toBeTruthy();
-  expect(sessionEntry.hasLore('From')).toBe(true);
-  expect(sessionEntry.hasLore('To')).toBe(true);
-  
-  // Check all logs
-  const logs = gui.findAllItems(item => item.name === 'paper');
-  expect(logs.length).toBeGreaterThan(0);
-  
-  const messageCount = logs.reduce((sum, log) => sum + log.count, 0);
-  expect(messageCount).toBeGreaterThanOrEqual(2);
-  
-  // Verify something doesn't exist
-  const playerEntry = gui.findItem(item => 
-    item.getDisplayName().includes('Player')
-  );
-  expect(playerEntry).toBeFalsy();
+const item = gui.locator(i => i.name === 'paper');
+const name = item.displayName();
+console.log(name); // "Session Log"
+```
+
+### `locator.loreText()`
+
+Gets the lore text of the located item (re-queries each call).
+
+```javascript
+const item = gui.locator(i => i.name === 'clock');
+const lore = item.loreText();
+console.log(lore); // "From: 2024-01-01 To: 2024-01-02"
+```
+
+### `expect(locator).toHaveLore(text, options?)`
+
+Asserts that a locator's item contains specific lore text, with automatic retry.
+
+**Parameters:**
+- `text` (string) - Text that should appear in lore
+- `options.timeout` (number, optional) - Max wait time (default: 5000ms)
+- `options.pollingRate` (number, optional) - Check interval (default: 100ms)
+
+**Examples:**
+```javascript
+const item = gui.locator(i => i.name === 'clock');
+
+// Basic assertion
+await expect(item).toHaveLore('Session');
+
+// With timeout
+await expect(item).toHaveLore('messages', { timeout: 10000 });
+
+// Negative assertion
+await expect(item).not.toHaveLore('error');
+```
+
+### `gui.title`
+
+Gets the current GUI title (or undefined if closed).
+
+```javascript
+const gui = await player.gui({ title: 'Shop' });
+console.log(gui.title); // "Shop Menu"
+```
+
+## Complete Examples
+
+### Permission Test
+```javascript
+test('command requires permission', async ({ player }) => {
+  await player.chat('/admin');
+  await expect(player).toHaveReceivedMessage('You don\'t have permission');
 });
-```
 
-## Common Patterns
-
-### Testing Shop Purchase
-
-```javascript
-test('shop purchase flow', async ({ player, server }) => {
-  await server.execute(`eco give ${player.username} 1000`);
-  await player.chat('/shop');
-  
-  const gui = await player.waitForGui('Shop');
-  await gui.clickItem('diamond');
-  
-  await expect(player).toHaveReceivedMessage('Purchased');
-  await expect(player).toContainItem('diamond');
-});
-```
-
-### Testing Paginated GUI
-
-```javascript
-test('paginated menu navigation', async ({ player }) => {
-  await player.chat('/warps');
-  const gui = await player.waitForGui('Warps');
-  
-  // Check first page
-  const firstWarp = gui.findItem(item => 
-    item.getDisplayName().includes('Spawn')
-  );
-  expect(firstWarp).toBeTruthy();
-  
-  // Navigate to next page
-  await gui.clickItem('arrow');
-  
-  // Check second page
-  const secondWarp = gui.findItem(item => 
-    item.getDisplayName().includes('Arena')
-  );
-  expect(secondWarp).toBeTruthy();
-});
-```
-
-### Checking GUI Contents
-
-```javascript
-test('admin GUI has correct items', async ({ player, server }) => {
-  await server.execute(`op ${player.username}`);
+test('admin can open admin panel', async ({ player }) => {
+  await player.makeOp();
   await player.chat('/admin');
   
-  const gui = await player.waitForGui('Admin Panel');
-  
-  const items = gui.getItems(); // Get all items
-  expect(items.length).toBeGreaterThan(5);
-  
-  const reloadButton = gui.findItem(item => 
-    item.getDisplayName() === 'Reload Config'
-  );
-  expect(reloadButton).toBeTruthy();
+  const gui = await player.gui({ title: 'Admin' });
+  expect(gui.title).toContain('Admin');
 });
+```
+
+### Item Interaction
+```javascript
+test('clicking GUI item triggers callback', async ({ player }) => {
+  await player.makeOp();
+  await player.chat('/example gui-settings');
+  
+  const gui = await player.gui({ title: 'guiSettings' });
+  const item = gui.locator(item => item.getDisplayName().includes('guiItemInfo'));
+  
+  await item.click();
+  await expect(player).toHaveReceivedMessage('You clicked on item');
+});
+```
+
+### Dynamic Lore Testing
+```javascript
+test('activity log shows correct data', async ({ player }) => {
+  await player.makeOp();
+  await player.chat('/staffactivity view');
+  
+  const gui = await player.gui({ title: /Staff activity/ });
+  
+  // Locator for message counter
+  const messageItem = gui.locator(i => i.hasLore('messages'));
+  
+  // Wait for lore to update
+  await expect(messageItem).toHaveLore('messages');
+  
+  // Verify lore contains expected data
+  const lore = messageItem.loreText();
+  expect(lore).toContain('Session');
+});
+```
+
+### Paginated GUIs
+```javascript
+test('navigate through pages', async ({ player }) => {
+  await player.chat('/warps');
+  const gui = await player.gui({ title: 'Warps' });
+  
+  // Check first page
+  const firstItem = gui.locator(i => i.getDisplayName().includes('Spawn'));
+  await firstItem.click();
+  
+  // Reopen and check next page
+  await player.chat('/warps');
+  const nextButton = gui.locator(i => i.name === 'arrow');
+  await nextButton.click();
+  
+  const secondItem = gui.locator(i => i.getDisplayName().includes('Arena'));
+  expect(secondItem.displayName()).toContain('Arena');
+});
+```
+
+## Player Helper Methods
+
+### `player.makeOp()`
+
+Grants operator status to the player.
+
+```javascript
+await player.makeOp();
+await player.chat('/admin'); // Now has permission
+```
+
+### `player.deOp()`
+
+Removes operator status from the player.
+
+```javascript
+await player.deOp();
+```
+
+### `player.setGameMode(mode)`
+
+Changes the player's game mode.
+
+**Parameters:**
+- `mode` - 'survival' | 'creative' | 'adventure' | 'spectator'
+
+```javascript
+await player.setGameMode('creative');
+```
+
+### `player.teleport(x, y, z)`
+
+Teleports the player to coordinates.
+
+```javascript
+await player.teleport(0, 100, 0);
+```
+
+### `player.giveItem(item, count?)`
+
+Gives items to the player.
+
+```javascript
+await player.giveItem('diamond', 64);
+```
+
+## Legacy API (Deprecated)
+
+The following methods are deprecated in v1.1.0. Use the modern API instead.
+
+### `player.waitForGui(guiMatcher, options?)` ⚠️ Deprecated
+
+Use `player.gui({ title })` instead.
+
+**Migration:**
+```javascript
+// Old
+const gui = await player.waitForGui(g => g.title.includes('Shop'));
+
+// New
+const gui = await player.gui({ title: /Shop/ });
+```
+
+### `gui.findItem(predicate)` ⚠️ Deprecated
+
+Use `gui.locator(predicate)` instead.
+
+**Migration:**
+```javascript
+// Old
+const item = gui.findItem(i => i.name === 'diamond');
+
+// New
+const item = gui.locator(i => i.name === 'diamond');
+```
+
+### `gui.clickItem(predicate)` ⚠️ Deprecated
+
+Use `gui.locator(predicate).click()` instead.
+
+**Migration:**
+```javascript
+// Old
+await gui.clickItem(i => i.name === 'diamond');
+
+// New
+await gui.locator(i => i.name === 'diamond').click();
 ```
 
 ## Tips
 
 - GUI operations are async - always use `await`
-- Use `findItem` for single items, `findAllItems` for collections
+- Locators are reactive - they re-query on each use
+- Use `expect(locator).toHaveLore()` for dynamic content
 - Custom display names differ from Minecraft item names
 - Check logs if GUI doesn't open - the command might have failed
 

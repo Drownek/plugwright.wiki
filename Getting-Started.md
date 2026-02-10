@@ -16,7 +16,7 @@ Add the plugin to your `build.gradle.kts`:
 
 ```kotlin
 plugins {
-    id("me.drownek.paper-e2e") version "1.0.2"
+    id("io.github.drownek.paper-e2e") version "1.1.0"
 }
 
 e2e {
@@ -36,7 +36,7 @@ Create `src/test/e2e/package.json`:
 {
   "type": "module",
   "dependencies": {
-    "@drownek/paper-e2e-runner": "^1.0.2"
+    "@drownek/paper-e2e-runner": "^1.1.0"
   }
 }
 ```
