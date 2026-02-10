@@ -9,8 +9,7 @@
 
 ## Installation
 
-
-### 1. Configure Your Plugin
+### 1. Add Gradle Plugin
 
 Add the plugin to your `build.gradle.kts`:
 
@@ -28,7 +27,9 @@ e2e {
 }
 ```
 
-### 2. Setup Test Directory
+**Note:** The plugin automatically detects and uses the output from `shadowJar`, `reobfJar`, or `jar` tasks, so you don't need to manually configure the plugin JAR path.
+
+### 2. Set Up Test Directory
 
 Create `src/test/e2e/package.json`:
 
@@ -37,9 +38,14 @@ Create `src/test/e2e/package.json`:
   "type": "module",
   "dependencies": {
     "@drownek/paper-e2e-runner": "^1.1.0"
+  },
+  "devDependencies": {
+    "mineflayer": "^4.0.0"
   }
 }
 ```
+
+> **Note:** Adding `mineflayer` as a dev dependency is optional but recommended — it provides TypeScript types and allows you to access the full Mineflayer bot API for advanced use cases.
 
 Install dependencies:
 
@@ -48,31 +54,95 @@ cd src/test/e2e
 npm install
 ```
 
+### 3. Write Your First Test
+
+Create `src/test/e2e/basic.spec.js`:
+
+```javascript
+import { test, expect } from '@drownek/paper-e2e-runner';
+
+test('player can connect to server', async ({ player }) => {
+  expect(player.bot.entity).toBeDefined();
+});
+
+test('help command works', async ({ player }) => {
+  await player.chat('/help');
+  await expect(player).toHaveReceivedMessage('Available commands');
+});
+```
+
 ### 4. Run Tests
 
 ```bash
 ./gradlew testE2E
 ```
 
+## What Happens During Test Execution
+
+The framework will:
+1. Install npm dependencies (if needed)
+2. Download Paper server JAR (if `autoDownloadServer` is true)
+3. Build your plugin
+4. **Clean the run directory** — delete everything except files in `cleanExcludePatterns` (default: `server.jar`, `cache`, `libraries`)
+5. Start the server with your plugin
+6. Run all test files (`*.spec.js`, `*.spec.ts`)
+7. Generate a test report
+8. Shut down the server
+
+Each test gets:
+- A fresh Mineflayer bot connected to the server
+- Access to the `player` object for bot interactions
+- Access to the `server` object for console commands
+
+The bot lifecycle per test:
+1. Bot connects with username `Bot_<random>`
+2. Waits for spawn event
+3. Test function executes
+4. Bot disconnects
+5. Next test begins
+
 ## Project Structure
 
-After setup, your project will look like:
+After setup, your project should look like:
 
 ```
 your-plugin/
 ├── src/
-│   ├── main/java/          # Your plugin code
-│   └── test/e2e/           # E2E tests
-│       ├── *.spec.js       # Test files
+│   ├── main/java/              # Your plugin code
+│   └── test/e2e/               # E2E tests
+│       ├── basic.spec.js
 │       ├── package.json
 │       └── node_modules/
 ├── build.gradle.kts
-└── run/                    # Server (auto-created)
-    ├── server.jar
-    └── plugins/
+└── run/                        # Created automatically
+    ├── server.jar              # Preserved by cleanE2E
+    ├── cache/                  # Preserved by cleanE2E
+    ├── libraries/              # Preserved by cleanE2E
+    ├── plugins/                # Cleaned before each run
+    │   └── your-plugin.jar
+    ├── world/                  # Cleaned before each run
+    └── server.properties       # Cleaned before each run
 ```
+
+## Verifying Setup
+
+Run this simple test to verify everything works:
+
+```javascript
+import { test, expect } from '@drownek/paper-e2e-runner';
+
+test('framework is working', async ({ player, server }) => {
+  expect(player.bot.username).toContain('Bot_');
+  await server.execute('version');
+  await player.chat('Test message');
+});
+```
+
+If this passes, you're ready to write real tests!
 
 ## Next Steps
 
-- [Writing Tests](Writing-Tests) - Learn how to write your first test
-- [Configuration](Configuration) - Customize the test environment
+- [Writing Tests](Writing-Tests) - Learn testing patterns and best practices
+- [Configuration](Configuration) - Customize cleanup behavior and other settings
+- [TypeScript Support](TypeScript-Support) - Set up TypeScript for type safety
+- [GUI Testing](GUI-Testing) - Test inventory menus and GUIs

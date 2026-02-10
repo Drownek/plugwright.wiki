@@ -11,6 +11,7 @@ Welcome to the Paper E2E Test Framework documentation!
 
 - [Matchers Reference](Matchers-Reference) - Complete assertion API
 - [GUI Testing](GUI-Testing) - Working with inventory GUIs
+- [Test Filtering](Test-Filtering) - Run specific tests by file or name
 - [Configuration](Configuration) - Gradle plugin options
 
 ## Advanced
