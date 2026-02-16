@@ -34,7 +34,9 @@ Create `src/test/e2e/tsconfig.json`:
     "esModuleInterop": true,
     "strict": true,
     "skipLibCheck": true,
-    "outDir": "./dist"
+    "outDir": "./dist",
+    "sourceMap": true,
+    "inlineSources": true
   },
   "include": ["*.spec.ts"]
 }
