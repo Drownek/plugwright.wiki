@@ -12,7 +12,7 @@ In your `src/test/e2e/package.json`:
 {
   "type": "module",
   "dependencies": {
-    "@drownek/paper-e2e-runner": "^1.1.0"
+    "@drownek/paper-e2e-runner": "^1.2.0"
   },
   "devDependencies": {
     "typescript": "^5.0.0",
