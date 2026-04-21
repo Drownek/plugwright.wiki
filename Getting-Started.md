@@ -15,7 +15,7 @@ Add the plugin to your `build.gradle.kts`:
 
 ```kotlin
 plugins {
-    id("io.github.drownek.paper-e2e") version "1.2.0"
+    id("io.github.drownek.paper-e2e") version "1.3.0"
 }
 
 e2e {
@@ -37,7 +37,7 @@ Create `src/test/e2e/package.json`:
 {
   "type": "module",
   "dependencies": {
-    "@drownek/paper-e2e-runner": "^1.2.0"
+    "@drownek/paper-e2e-runner": "^1.3.0"
   },
   "devDependencies": {
     "mineflayer": "^4.0.0"
