@@ -4,26 +4,35 @@ Complete reference for all available assertion matchers.
 
 ## Minecraft-Specific Matchers
 
-### `toHaveReceivedMessage(message, strict?)`
+### `toHaveReceivedMessage(message, options?)`
 
-Waits for the bot to receive a message containing (or exactly matching) the text.
+Waits for the bot to receive a message containing (or exactly matching) the text or RegExp.
 
 ```javascript
 // Partial match (default)
 await expect(player).toHaveReceivedMessage('Welcome');
 
+// RegEx match
+await expect(player).toHaveReceivedMessage(/Welcome/i);
+
 // Exact match
-await expect(player).toHaveReceivedMessage('Welcome to the server!', true);
+await expect(player).toHaveReceivedMessage('Welcome to the server!', { strict: true });
+
+// Scoped to messages received after a specific point
+const marker = player.getMessageBufferIndex();
+await player.chat('/action');
+await expect(player).toHaveReceivedMessage('Success', { since: marker });
 
 // Negation
 await expect(player).not.toHaveReceivedMessage('Error');
 ```
 
 **Parameters:**
-- `message` (string) - Text to search for
-- `strict` (boolean) - Require exact match (default: false)
+- `message` (string | RegExp) - Text or pattern to search for
+- `options.strict` (boolean) - Require exact match (default: false)
+- `options.since` (number) - Buffer index to search from
+- `options.timeout` (number) - Max wait time in ms
 
-**Timeout:** 5 seconds
 
 ### `toContainItem(itemName)`
 

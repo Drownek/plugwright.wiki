@@ -13,6 +13,9 @@ e2e {
     testsDir.set(file("src/test/e2e"))
     autoDownloadServer.set(true)
     acceptEula.set(true)
+    downloadPlugins {
+        url("https://url.to/plugin.jar")
+    }
 }
 ```
 
@@ -124,6 +127,21 @@ e2e {
     cleanExcludePatterns.set(listOf(
         "server.jar"
     ))
+}
+```
+
+### `downloadPlugins`
+
+**Type:** `Action<DownloadPluginsSpec>`
+**Required:** No
+
+Download external plugins (like dependencies) before starting the server.
+
+```kotlin
+e2e {
+    downloadPlugins {
+        url("https://url/to/plugin.jar")
+    }
 }
 ```
 
