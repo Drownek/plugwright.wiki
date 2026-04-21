@@ -145,6 +145,27 @@ e2e {
 }
 ```
 
+### `writeFiles`
+
+**Type:** `Action<RunDirFileSpec>`  
+**Required:** No
+
+Stage files into the run directory before the server starts. You can provide inline text content or copy from an existing local file. Paths are relative to the run directory.
+
+```kotlin
+e2e {
+    writeFiles {
+        // inline text content
+        file("plugins/SomePlugin/config.yml", """
+            key: "value"
+        """.trimIndent())
+
+        // copy from a local source file
+        file("plugins/MyPlugin/data.json", projectDir.resolve("test-fixtures/data.json"))
+    }
+}
+```
+
 ## Complete Example
 
 ```kotlin
