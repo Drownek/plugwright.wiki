@@ -22,7 +22,6 @@ e2e {
     minecraftVersion.set("1.19.4")
     runDir.set("run")
     testsDir.set(file("src/test/e2e"))
-    autoDownloadServer.set(true)
     acceptEula.set(true)
 }
 ```
@@ -81,7 +80,7 @@ test('help command works', async ({ player }) => {
 
 The framework will:
 1. Install npm dependencies (if needed)
-2. Download Paper server JAR (if `autoDownloadServer` is true)
+2. Download Paper server JAR (if not present)
 3. Build your plugin
 4. **Clean the run directory** — delete everything except files in `cleanExcludePatterns` (default: `server.jar`, `cache`, `libraries`)
 5. Start the server with your plugin
