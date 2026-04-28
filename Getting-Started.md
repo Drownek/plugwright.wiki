@@ -28,47 +28,15 @@ e2e {
 
 **Note:** The plugin automatically detects and uses the output from `shadowJar`, `reobfJar`, or `jar` tasks, so you don't need to manually configure the plugin JAR path.
 
-### 2. Set Up Test Directory
+### 2. Initialize the Test Environment
 
-Create `src/test/e2e/package.json`:
-
-```json
-{
-  "type": "module",
-  "dependencies": {
-    "@drownek/paper-e2e-runner": "^1.3.0"
-  },
-  "devDependencies": {
-    "mineflayer": "^4.0.0"
-  }
-}
-```
-
-> **Note:** Adding `mineflayer` as a dev dependency is optional but recommended — it provides TypeScript types and allows you to access the full Mineflayer bot API for advanced use cases.
-
-Install dependencies:
+To automatically scaffold your tests directory, `package.json`, `tsconfig.json`, and an example test, run:
 
 ```bash
-cd src/test/e2e
-npm install
+./gradlew initE2E
 ```
 
-### 3. Write Your First Test
-
-Create `src/test/e2e/basic.spec.js`:
-
-```javascript
-import { test, expect } from '@drownek/paper-e2e-runner';
-
-test('player can connect to server', async ({ player }) => {
-  expect(player.bot.entity).toBeDefined();
-});
-
-test('help command works', async ({ player }) => {
-  await player.chat('/help');
-  await expect(player).toHaveReceivedMessage('Available commands');
-});
-```
+This command will prompt you for the test directory location (defaulting to `src/test/e2e`), set up TypeScript, install dependencies, and generate an `example.spec.ts` file so you can get started immediately.
 
 ### 4. Run Tests
 
@@ -122,22 +90,6 @@ your-plugin/
     ├── world/                  # Cleaned before each run
     └── server.properties       # Cleaned before each run
 ```
-
-## Verifying Setup
-
-Run this simple test to verify everything works:
-
-```javascript
-import { test, expect } from '@drownek/paper-e2e-runner';
-
-test('framework is working', async ({ player, server }) => {
-  expect(player.bot.username).toContain('Test_');
-  await server.execute('version');
-  await player.chat('Test message');
-});
-```
-
-If this passes, you're ready to write real tests!
 
 ## Next Steps
 

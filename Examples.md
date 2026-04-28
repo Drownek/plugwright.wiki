@@ -2,6 +2,20 @@
 
 Real-world test examples for common plugin features.
 
+## Table of Contents
+
+- [More Examples](#more-examples)
+- [Basic Command Testing](#basic-command-testing)
+- [Economy Plugin](#economy-plugin)
+- [Shop System](#shop-system)
+- [Teleport System](#teleport-system)
+- [Kits System](#kits-system)
+- [Minigame System](#minigame-system)
+- [Event-Based Testing](#event-based-testing)
+- [Next Steps](#next-steps)
+
+---
+
 ## More Examples
 
 For additional TypeScript test examples, see the [StaffActivityMonitor project](https://github.com/Drownek/StaffActivityMonitor/tree/master/bukkit/src/test/e2e).
@@ -108,12 +122,12 @@ test('warp GUI lists available warps', async ({ player }) => {
   await player.chat('/warps');
   const gui = await player.gui({ title: 'Warps' });
   
-  const spawn = gui.findItem(item => 
+  const spawn = gui.locator(item => 
     item.getDisplayName().includes('Spawn')
   );
   expect(spawn).toBeTruthy();
   
-  await gui.clickItem('compass'); // Assuming compass is spawn warp
+  await gui.locator(item => item.name === 'compass').click(); // Assuming compass is spawn warp
   await expect(player).toHaveReceivedMessage('Teleported');
 });
 ```
