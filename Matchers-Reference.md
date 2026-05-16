@@ -153,7 +153,7 @@ expect(undefined).toBeFalsy();
 expect(null).toBeNull();
 expect(undefined).toBeUndefined();
 expect(0).toBeDefined();
-expect(null).toBeDefined();  // null is defined, just null
+expect(null).toBeDefined();  // Passes, as null is not undefined
 ```
 
 ### `toBeNaN()`
@@ -319,7 +319,7 @@ await expect(player).not.toContainItem('bedrock');
 ## Complete Example
 
 ```javascript
-import { test, expect } from '@drownek/paper-e2e-runner';
+import { test, expect } from '@drownek/paperwright';
 
 test('comprehensive test example', async ({ player, server }) => {
   // Minecraft-specific assertions
